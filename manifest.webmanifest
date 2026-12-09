@@ -1,0 +1,22 @@
+{
+  "name": "scopecheck",
+  "short_name": "Scopecheck",
+  "description": "AI 에이전트 도구 권한 대장의 최소 권한·파괴적 동작·외부 전송·비밀 접근·승인·범위·기록·선언을 판정하고 위험한 도구를 짚습니다.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f3ea",
+  "theme_color": "#234b39",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

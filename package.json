@@ -1,0 +1,16 @@
+{
+  "name": "scopecheck",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Scopecheck — AI 에이전트 도구 권한 대장의 최소 권한·파괴적 동작·외부 전송·비밀 접근·승인·범위·기록·선언을 여덟 신호로 판정하는 정적 도구 (KO/EN, 전송 0)",
+  "license": "MIT",
+  "scripts": {
+    "test": "vitest run --pool=forks",
+    "e2e": "python3 scripts/e2e_check.py",
+    "check": "python3 harness/check.py"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.9"
+  }
+}

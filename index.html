@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scopecheck — 이 에이전트는 무엇까지 할 수 있는가</title>
+<meta name="description" content="AI 에이전트에 연결된 도구 권한 대장을 붙여넣으면 최소 권한, 파괴적 동작, 외부 전송, 비밀 접근, 승인 관문, 범위 한정, 기록·감사, 선언 정합을 여덟 신호로 판정하고 어느 도구가 위험한지 짚어 줍니다. 대장은 브라우저를 떠나지 않습니다.">
+<link rel="canonical" href="https://changgi.github.io/scopecheck/">
+<meta name="theme-color" content="#f4f1e8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Scopecheck">
+<meta property="og:title" content="이 에이전트는 무엇까지 할 수 있는가">
+<meta property="og:description" content="도구 권한·파괴적 동작·외부 전송·비밀 접근·승인·범위·기록·선언을 여덟 신호로. 대장은 전송되지 않습니다.">
+<meta property="og:url" content="https://changgi.github.io/scopecheck/">
+<meta property="og:image" content="https://changgi.github.io/scopecheck/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Scopecheck 화면 — 도구별 점수와 여덟 신호 판정">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Scopecheck — 이 에이전트는 무엇까지 할 수 있는가">
+<meta name="twitter:description" content="삭제·전송·비밀·관리 권한을 한 화면에서. 브라우저 안에서만.">
+<meta name="twitter:image" content="https://changgi.github.io/scopecheck/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/app.css" as="style">
+<link rel="stylesheet" href="assets/app.css">
+<script src="i18n.js" data-base="ko" data-slot=".topbar__inner" data-ink="dark" defer></script>
+<style>
+  :focus-visible { outline: 2px solid #24523f; outline-offset: 2px; }
+  a, button, input, select, textarea, summary, [role="button"] { touch-action: manipulation; }
+  html { overflow-x: clip; }
+  #projects .legend li[data-k="watch"] i { background: #8a6410; }
+  #projects .legend li[data-k="tight"] i { background: #24523f; }
+</style>
+<script id="lang-boot">
+/* 언어를 첫 페인트 전에 정한다 — ?lang → localStorage → 시간대·브라우저 언어. */
+(function () {
+  try {
+    var p = new URLSearchParams(location.search).get('lang');
+    var s = null;
+    try { s = localStorage.getItem('i18n-lang'); } catch (e) {}
+    var l = (p === 'en' || p === 'ko') ? p : (s === 'en' || s === 'ko') ? s :
+      ((Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Seoul' ||
+        String(navigator.language || '').toLowerCase().indexOf('ko') === 0) ? 'ko' : 'en');
+    document.documentElement.lang = l;
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.setAttribute('data-i18n-source', (p === 'en' || p === 'ko') ? 'url' : (s ? 'stored' : 'auto'));
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#input">권한 대장 넣기로 바로 가기</a>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="./" aria-label="Scopecheck 홈">
+      <span class="brand__mark" aria-hidden="true">SC</span>
+      <span class="brand__name"><b>Scopecheck</b><span>AI 에이전트 도구 권한 점검</span></span>
+    </a>
+    <nav class="topnav" aria-label="주요 섹션">
+      <a href="#input">대장</a>
+      <a href="#scorecard">판정</a>
+      <a href="#projects">도구 목록</a>
+      <a href="#fixes">할 일</a>
+      <a href="#report">보고서</a>
+      <a href="#method">규칙</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div>
+      <p class="eyebrow">One tool ledger, eight checks</p>
+      <h1 id="hero-title">이 에이전트는<br>무엇까지 할 수 있는가</h1>
+      <p class="lede">AI 에이전트에 연결된 도구 권한 대장을 그대로 넣으면 도구마다 여덟 신호 — 최소 권한, 파괴적 동작, 외부 전송, 비밀 접근, 승인 관문, 범위 한정, 기록·감사, 선언 정합 — 를 견주어 어느 도구가 위험한지 가려냅니다. 어긋난 행 번호와 관리·전체 범위·승인 없는 삭제를 함께 적고, 줄일 순서를 남깁니다. 대장은 저장되지도 전송되지도 않습니다.</p>
+      <div class="cta-row">
+        <button class="btn" id="sample-bad" type="button">바로 판정하기</button>
+        <a class="btn ghost" href="#input">내 대장 넣기</a>
+        <a class="btn ghost" href="#method">판정 규칙</a>
+      </div>
+      <ul class="proof">
+        <li><b>8</b><span>판정 신호</span></li>
+        <li><b>12</b><span>표본 도구</span></li>
+        <li><b>15</b><span>지적</span></li>
+        <li><b>0</b><span>전송</span></li>
+      </ul>
+    </div>
+
+    <div class="specimen" aria-label="표본 도구 권한 대장 판정 요약">
+      <div class="specimen__head">
+        <b>표본 · 한빛기록원 기록 비서</b>
+        <span>12행 · 13열</span>
+      </div>
+      <div class="specimen__body">
+        <div class="specimen__best">
+          <span class="grade">C</span>
+          <span class="specimen__num">71.6</span>
+          <span class="specimen__unit">/ 100<br>지적 15건</span>
+        </div>
+        <ul class="axis-mini" aria-label="여덟 신호 가운데 넷">
+          <li data-on="0"><i></i>최소 권한</li>
+          <li data-on="0"><i></i>파괴적 동작</li>
+          <li data-on="0"><i></i>외부 전송</li>
+          <li data-on="0"><i></i>승인 관문</li>
+        </ul>
+        <table class="mini">
+          <thead><tr><th>도구</th><th>권한</th><th>승인</th></tr></thead>
+          <tbody>
+            <tr><td>원문 내려받기</td><td>읽기</td><td>없음</td></tr>
+            <tr><td>기록 삭제</td><td>삭제</td><td>없음</td></tr>
+            <tr><td>권한 관리</td><td>관리</td><td>자동</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="specimen__foot"><span>승인 대상 <b>8/12</b></span><span>승인 있음 <b>2/12</b></span><span>지적 <b>15</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="input" class="sec" aria-labelledby="input-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">01 — 대장</p>
+      <h2 id="input-title">도구 권한 대장을 그대로 넣으세요</h2>
+      <p class="sec__lede">머리글 한 줄과 도구마다 한 줄이면 됩니다. 쉼표와 탭을 모두 받고, 엑셀에서 복사한 표를 붙여넣어도 됩니다. 권한 칸에는 읽기·쓰기·삭제·관리, 승인 칸에는 필수·불필요·자동, 범위 칸에는 실제로 닿는 대상(기록물 색인, 사용자 폴더, 전체)을 적어 주세요. 대장은 브라우저 안에서만 읽습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>도구 권한 대장</h3>
+        <span class="panel__note" id="input-status">—</span>
+      </div>
+      <div class="toolbar">
+        <label class="file"><input type="file" id="file-input" accept=".csv,.tsv,.txt,text/csv,text/plain"><span>대장 파일 고르기</span></label>
+        <button class="btn small ghost" id="sample-bad-2" type="button">표본 — 손볼 곳이 많은 대장</button>
+        <button class="btn small ghost" id="sample-clean" type="button">표본 — 요건을 갖춘 대장</button>
+        <div class="toolbar__right">
+          <button class="btn small" id="run-btn" type="button">판정하기</button>
+          <button class="btn small ghost" id="clear-btn" type="button">비우기</button>
+        </div>
+      </div>
+      <label class="visually-hidden" for="doc-text">도구 권한 대장</label>
+      <textarea id="doc-text" cols="120" rows="14" spellcheck="false"></textarea>
+      <p class="hint" id="input-hint">머리글 예 — 도구ID, 도구명, 서버, 권한, 파괴적, 외부전송, 비밀접근, 승인, 범위, 데이터등급, 기록, 정의고정, 위험표기. 열 이름이 조금 달라도 알아보고, 없는 열은 건너뜁니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scorecard" class="sec sec--alt" aria-labelledby="score-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">02 — 판정</p>
+      <h2 id="score-title">이 대장은 권한을 좁혀 두었나</h2>
+      <p class="sec__lede">점수는 여덟 신호의 합입니다. 점수와 별도로, 이 도구가 보지 못하는 것(서버 코드가 실제로 하는 일, 프롬프트 주입으로 도구가 속는지, 승인 화면이 우회되는지)을 늘 함께 적습니다.</p>
+    </div>
+
+    <div class="score-grid">
+      <div class="panel score-panel">
+        <div class="panel__head"><h3>도구 권한 정합 점수</h3><span class="panel__note" id="score-note">—</span></div>
+        <div class="score-big">
+          <span class="grade grade--lg" id="grade">—</span>
+          <span class="score-num" id="score">—</span>
+          <span class="score-unit">/ 100</span>
+        </div>
+        <div class="gate" id="gate">—</div>
+        <ul class="counts">
+          <li><b id="c-high">0</b><span>높음</span></li>
+          <li><b id="c-med">0</b><span>보통</span></li>
+          <li><b id="c-low">0</b><span>낮음</span></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>여덟 신호</h3><span class="panel__note" id="axes-note">—</span></div>
+        <div class="axes" id="axis-bars"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>발견한 것</h3>
+        <div class="segmented" role="group" aria-label="심각도 필터">
+          <button class="seg" data-sev="all" aria-pressed="true" type="button">전체</button>
+          <button class="seg" data-sev="high" aria-pressed="false" type="button">높음</button>
+          <button class="seg" data-sev="med" aria-pressed="false" type="button">보통</button>
+          <button class="seg" data-sev="low" aria-pressed="false" type="button">낮음</button>
+        </div>
+      </div>
+      <ul class="findings" id="findings" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="projects" class="sec" aria-labelledby="projects-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">03 — 도구</p>
+      <h2 id="projects-title">어느 도구부터 줄일까</h2>
+      <p class="sec__lede">막대 하나가 도구 하나이고, 길이는 그 행의 점수입니다. 점수가 낮은 도구부터 줄이면 대장 전체가 가장 빨리 올라갑니다. 90점 아래 행은 표시를 붙였습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>행별 점수</h3><span class="panel__note" id="map-note">—</span></div>
+      <div class="sbar" id="row-chart" aria-live="polite"></div>
+      <ul class="legend">
+        <li data-k="ok"><i></i>90점 이상</li>
+        <li data-k="watch"><i></i>75–90점</li>
+        <li data-k="tight"><i></i>75점 미만</li>
+      </ul>
+      <ul class="vc-kpis">
+        <li><b id="k-rows">0</b><span>도구 수</span></li>
+        <li><b id="k-avg">—</b><span>행 평균</span></li>
+        <li><b id="k-worst">—</b><span>가장 낮은 행</span></li>
+        <li><b id="k-flagged">—</b><span>90점 미만</span></li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>권한·승인·기록</h3>
+        <div class="toolbar__right">
+          <div class="segmented" role="group" aria-label="문제 유형 필터">
+            <button class="seg2" data-code="all" aria-pressed="true" type="button">전체</button>
+            <button class="seg2" data-code="access" aria-pressed="false" type="button">권한</button>
+            <button class="seg2" data-code="approval" aria-pressed="false" type="button">승인</button>
+            <button class="seg2" data-code="log" aria-pressed="false" type="button">기록</button>
+          </div>
+          <span class="panel__note" id="ident-note">—</span>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="grid grid--tight" id="ident-table">
+          <thead><tr><th>도구</th><th>권한</th><th>승인</th><th>범위</th><th>기록</th><th>판정</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint" id="ident-hint">—</p>
+    </div>
+  </div>
+</section>
+
+<section id="fixes" class="sec sec--alt" aria-labelledby="fixes-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">04 — 할 일</p>
+      <h2 id="fixes-title">이번에 고칠 세 가지</h2>
+      <p class="sec__lede">점수를 가장 많이 잃은 신호부터 정합니다. 고친 뒤 같은 대장을 다시 넣어 점수와 지적 행 수가 어떻게 움직이는지 남기세요.</p>
+    </div>
+    <div class="fixes" id="fix-cards"></div>
+    <div class="panel">
+      <div class="panel__head"><h3>확인 목록</h3><span class="panel__note" id="fix-note">—</span></div>
+      <ol class="report" id="fix-list"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="report" class="sec" aria-labelledby="report-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">05 — 보고서</p>
+      <h2 id="report-title">숫자에 조건을 붙여</h2>
+      <p class="sec__lede">문장마다 그 숫자가 나온 조건(도구 수, 고위험 수, 적용한 규칙과 그 근거)을 함께 적습니다. 이 보고서는 보안 심사를 대신하지 않고, 도구를 붙이기 전 자체 점검 회의에 올릴 근거만 남깁니다.</p>
+    </div>
+    <div class="panel">
+      <ol class="report" id="report-body"></ol>
+      <div class="toolbar">
+        <button class="btn small ghost" id="copy-report" type="button">문장 복사</button>
+        <button class="btn small ghost" id="export-md" type="button">Markdown 저장</button>
+        <button class="btn small ghost" id="export-csv" type="button">CSV 저장</button>
+        <button class="btn small ghost" id="print-report" type="button">인쇄 · PDF</button>
+      </div>
+      <p class="hint" id="report-status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="sec sec--alt" aria-labelledby="method-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">06 — 규칙</p>
+      <h2 id="method-title">무엇을 세고, 무엇은 세지 않는가</h2>
+    </div>
+
+    <div class="method">
+      <div class="mcard">
+        <span class="mnum">RULE 1</span>
+        <h3>주석은 권한을 막지 않는다</h3>
+        <p>MCP 사양은 도구의 주석(annotations)을 신뢰하는 서버에서 받은 것이 아니면 믿지 말라고 하고, 호스트가 도구를 부르기 전에 사용자의 명시적 동의를 받아야 한다고 정합니다. 읽기 전용이라는 표기는 안내일 뿐 권한을 제한하지 않으므로, 이 도구는 표기와 실제 권한이 다르면 높음으로 셉니다. 다만 서버 코드가 실제로 무엇을 하는지, 프롬프트 주입으로 도구가 속는지는 대장만으로 알 수 없습니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 2</span>
+        <h3>최소 권한, 좁은 범위, 사람의 거부</h3>
+        <p>OWASP MCP Security Cheat Sheet는 서버마다 필요한 최소 권한만 주고, 와일드카드나 전권 범위를 쓰지 말며, 삭제·금전·데이터 공유 같은 민감한 동작에는 사람의 확인을 받으라고 합니다. 도구 정의는 해시로 고정해, 정의가 바뀌면 사람이 검토하게 해야 합니다. 이 도구는 대장에 적힌 권한·범위·승인·기록·표기만 읽고, 승인 화면이 실제로 우회되지 않는지는 확인하지 못합니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 3</span>
+        <h3>대장은 남지 않는다</h3>
+        <p>붙여넣은 대장은 브라우저 안에서만 읽고, 판정이 끝나면 아무것도 저장하지 않습니다. 내려받는 보고서·CSV는 사용자가 직접 저장할 때만 만들어집니다. 표본은 모두 가상 기관의 가상 에이전트와 가상 도구이며, 실제 서버 이름이나 도구와 관계가 없습니다.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d3b34" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      <p>이 도구는 대장에 적힌 값만 봅니다. 서버 코드의 실제 동작, 프롬프트 주입과 도구 오염, 승인 화면의 우회 가능성, 토큰 수명과 저장 위치는 확인하지 못합니다. 기관의 보안 지침이 이 기준과 다르면 기관 지침을 먼저 따르세요. 이 페이지는 보안 인증이나 법률 자문이 아닙니다.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <strong>Scopecheck</strong>
+        <p>AI 에이전트에 연결된 도구 권한 대장에서 최소 권한, 파괴적 동작, 외부 전송, 비밀 접근, 승인 관문, 범위 한정, 기록·감사, 선언 정합을 여덟 신호로 판정하고 위험한 도구를 짚는 정적 페이지입니다. 대장을 저장하거나 어디로 보내지 않습니다.</p>
+      </div>
+      <nav class="foot-links" aria-label="바닥글 링크">
+        <a href="https://github.com/changgi/scopecheck">GitHub 저장소</a>
+        <a href="https://github.com/changgi/scopecheck/blob/main/README.md">사용 안내</a>
+        <a href="https://github.com/changgi/scopecheck/blob/main/LICENSE">MIT 라이선스</a>
+        <a href="#method">판정 기준</a>
+        <a href="https://changgi.archives.ai.kr/">만든 사람</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 송창기 · MIT License · 개인정보 처리 없음(no server)</span>
+      <span>버전 <code>v1.0.0</code> · 외부 CDN 0 · 정적 페이지</span>
+    </div>
+  </div>
+</footer>
+
+<noscript>
+  <p style="padding:16px;background:#e6efe9;color:#1d3b34">이 도구는 브라우저에서 대장을 셉니다. JavaScript를 켜 주세요.</p>
+</noscript>
+
+<script type="module" src="assets/app.js?v=20261209a"></script>
+</body>
+</html>
